@@ -5,7 +5,7 @@ import magazyn
 # Ustawienie nagłówka aplikacji
 st.set_page_config(page_title="Magazyn Papierniczy 1.0", layout="centered")
 st.title("📦 System Zarządzania Magazynem Papierniczym")
-st.write("Etap 1: Wersja demonstracyjna w pamięci RAM")
+st.write("Etap 1: Wersja demonstracyjna w pamięci RAM (Z obsługą cen)")
 
 # Inicjalizacja stanu sesji (st.session_state) - generowanie tylko raz na sesję
 if "towary" not in st.session_state:
@@ -18,6 +18,7 @@ with st.form("formularz_operacji"):
     # Pola formularza
     nazwa_towaru = st.text_input("Nazwa towaru", help="Wpisz nazwę nowego lub istniejącego produktu")
     ilosc = st.number_input("Ilość", min_value=1, step=1, value=1)
+    cena = st.number_input("Cena jednostkowa (PLN) - tylko przy przyjęciu", min_value=0.0, step=0.1, value=0.0, format="%.2f")
     typ_operacji = st.selectbox("Typ operacji", options=["Przyjęcie", "Wydanie"])
     
     # Przycisk wysyłający formularz
@@ -33,7 +34,8 @@ if submit_button:
                 st.session_state["towary"] = magazyn.przyjecie(
                     st.session_state["towary"], 
                     nazwa_towaru, 
-                    ilosc
+                    ilosc,
+                    cena if cena > 0 else None
                 )
                 st.success(f"Pomyślnie przyjęto {ilosc} szt. towaru: '{nazwa_towaru.strip()}'")
             elif typ_operacji == "Wydanie":
@@ -53,8 +55,10 @@ st.dataframe(st.session_state["towary"], use_container_width=True)
 # Sekcja dodatkowych statystyk
 st.subheader("📊 Podsumowanie analityczne")
 stats = magazyn.statystyki_magazynu(st.session_state["towary"])
-col1, col2 = st.columns(2)
+col1, col2, col3 = st.columns(3)
 with col1:
     st.metric(label="Suma wszystkich artykułów", value=stats["suma_sztuk"])
 with col2:
     st.metric(label="Najliczniejszy produkt", value=stats["najpopularniejszy"])
+with col3:
+    st.metric(label="Łączna wartość magazynu", value=f"{stats['wartosc_magazynu']:.2f} zł")
