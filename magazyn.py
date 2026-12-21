@@ -81,4 +81,18 @@ def statystyki_magazynu(df: pd.DataFrame) -> dict:
     Oblicza sumaryczną liczbę, całkowitą wartość magazynu oraz wskazuje najpopularniejszy produkt.
     """
     if df.empty:
-        return {
+        return {"suma_sztuk": 0, "najpopularniejszy": "Brak danych", "wartosc_magazynu": 0.0}
+
+    suma_sztuk = int(df['liczba'].sum())
+    najpopularniejszy_idx = df['liczba'].idxmax()
+    najpopularniejszy = df.loc[najpopularniejszy_idx, 'nazwa']
+    ilosc_najp = int(df.loc[najpopularniejszy_idx, 'liczba'])
+
+    # Obliczanie wartości magazynu (cena * liczba)
+    wartosc_magazynu = round((df['liczba'] * df['cena']).sum(), 2)
+
+    return {
+        "suma_sztuk": suma_sztuk,
+        "najpopularniejszy": f"{najpopularniejszy} ({ilosc_najp} szt.)",
+        "wartosc_magazynu": wartosc_magazynu
+    }
